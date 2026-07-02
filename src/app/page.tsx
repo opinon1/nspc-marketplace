@@ -7,11 +7,11 @@ import { requireSession } from '@/lib/session';
 export default async function BrowsePage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; q?: string; status?: string }>;
+  searchParams: Promise<{ type?: string; category?: string; q?: string; status?: string }>;
 }) {
   await requireSession();
-  const { category, q, status } = await searchParams;
-  const rows = await getListings({ category, q, status });
+  const { type, category, q, status } = await searchParams;
+  const rows = await getListings({ type: type ?? 'sell', category, q, status });
 
   return (
     <div className="page">
@@ -19,7 +19,11 @@ export default async function BrowsePage({
         <FilterBar />
       </Suspense>
       {rows.length === 0 ? (
-        <p className="empty">No open listings. Be the first to sell something.</p>
+        <p className="empty">
+          {type === 'buy'
+            ? 'No buy requests yet. Post what you’re looking for.'
+            : 'No open listings. Be the first to sell something.'}
+        </p>
       ) : (
         <div className="grid">
           {rows.map((l) => (

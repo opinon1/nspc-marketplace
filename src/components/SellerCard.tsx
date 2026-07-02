@@ -8,11 +8,13 @@ export default function SellerCard({
   sellerName,
   sellerAvatar,
   listedAt,
+  type,
 }: {
   sellerId: string;
   sellerName: string;
   sellerAvatar: string | null;
   listedAt: string;
+  type: 'sell' | 'buy';
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -24,7 +26,7 @@ export default function SellerCard({
 
   return (
     <div className="card seller-card">
-      <h3>Seller</h3>
+      <h3>{type === 'buy' ? 'Buyer' : 'Seller'}</h3>
       <div className="seller-row">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={avatarUrl(sellerId, sellerAvatar)} alt="" className="avatar" />

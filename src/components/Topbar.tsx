@@ -19,7 +19,7 @@ export default async function Topbar() {
         <Link href="/">Browse</Link>
         <Link href="/mine">My Listings</Link>
         <Link href="/new" className="btn-accent">
-          + Sell
+          + Post
         </Link>
       </nav>
       <div className="user-menu">

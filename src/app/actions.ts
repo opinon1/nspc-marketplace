@@ -4,10 +4,11 @@ import { revalidatePath } from 'next/cache';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '@/db';
-import { CATEGORIES, STATUSES, listings } from '@/db/schema';
+import { CATEGORIES, LISTING_TYPES, STATUSES, listings } from '@/db/schema';
 import { getSession } from '@/lib/session';
 
 const listingFields = z.object({
+  type: z.enum(LISTING_TYPES),
   title: z.string().trim().min(3).max(120),
   description: z.string().trim().max(5000).default(''),
   category: z.enum(CATEGORIES),

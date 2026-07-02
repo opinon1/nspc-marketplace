@@ -1,15 +1,18 @@
 export function formatPrice(listing: {
   priceAuec: number | null;
   acceptsBarter: string | null;
+  type?: 'sell' | 'buy';
 }): string {
-  const parts: string[] = [];
+  const buying = listing.type === 'buy';
   if (listing.priceAuec != null) {
-    parts.push(`${listing.priceAuec.toLocaleString('en-US')} aUEC`);
+    const price = `${listing.priceAuec.toLocaleString('en-US')} aUEC`;
+    const barter = listing.acceptsBarter ? ' or barter' : '';
+    return buying ? `Paying ${price}${barter}` : `${price}${barter}`;
   }
   if (listing.acceptsBarter) {
-    parts.push(listing.priceAuec != null ? 'or barter' : 'Barter');
+    return buying ? 'Offering barter' : 'Barter';
   }
-  return parts.join(' ') || '—';
+  return '—';
 }
 
 export function avatarUrl(userId: string, avatar: string | null): string {

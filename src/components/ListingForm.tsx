@@ -3,12 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { createListing, updateListing, type ListingInput } from '@/app/actions';
-import { CATEGORIES, type Category, type Listing } from '@/db/schema';
+import { CATEGORIES, type Category, type Listing, type ListingType } from '@/db/schema';
 
 export default function ListingForm({ initial }: { initial?: Listing }) {
   const router = useRouter();
   const isEdit = !!initial;
 
+  const [type, setType] = useState<ListingType>(initial?.type ?? 'sell');
   const [title, setTitle] = useState(initial?.title ?? '');
   const [category, setCategory] = useState<Category>(initial?.category ?? 'ship');
   const [description, setDescription] = useState(initial?.description ?? '');
@@ -34,6 +35,7 @@ export default function ListingForm({ initial }: { initial?: Listing }) {
     }
 
     const input: ListingInput = {
+      type,
       title: title.trim(),
       description: description.trim(),
       category,
@@ -54,8 +56,27 @@ export default function ListingForm({ initial }: { initial?: Listing }) {
     router.refresh();
   };
 
+  const buying = type === 'buy';
+
   return (
     <form className="card form" onSubmit={(e) => void submit(e)}>
+      <div className="tabs type-tabs">
+        <button
+          type="button"
+          className={!buying ? 'active' : ''}
+          onClick={() => setType('sell')}
+        >
+          Looking to sell
+        </button>
+        <button
+          type="button"
+          className={buying ? 'active' : ''}
+          onClick={() => setType('buy')}
+        >
+          Looking to buy
+        </button>
+      </div>
+
       <label>
         Title
         <input
@@ -81,7 +102,7 @@ export default function ListingForm({ initial }: { initial?: Listing }) {
 
       <div className="form-row">
         <label>
-          Price (aUEC) — optional
+          {buying ? 'Budget (aUEC) — optional' : 'Price (aUEC) — optional'}
           <input
             inputMode="numeric"
             value={price}
@@ -101,7 +122,7 @@ export default function ListingForm({ initial }: { initial?: Listing }) {
       </div>
 
       <label>
-        Accepts barter — optional
+        {buying ? 'Can offer barter — optional' : 'Accepts barter — optional'}
         <input
           value={barter}
           onChange={(e) => setBarter(e.target.value)}

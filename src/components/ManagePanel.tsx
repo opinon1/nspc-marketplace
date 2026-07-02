@@ -4,9 +4,17 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { deleteListing, setListingStatus } from '@/app/actions';
-import type { ListingStatus } from '@/db/schema';
+import type { ListingStatus, ListingType } from '@/db/schema';
 
-export default function ManagePanel({ id, status }: { id: string; status: ListingStatus }) {
+export default function ManagePanel({
+  id,
+  status,
+  type,
+}: {
+  id: string;
+  status: ListingStatus;
+  type: ListingType;
+}) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,7 +50,7 @@ export default function ManagePanel({ id, status }: { id: string; status: Listin
       <h3>Manage</h3>
       {status === 'open' ? (
         <button disabled={busy} onClick={() => void changeStatus('sold')}>
-          Mark sold
+          {type === 'buy' ? 'Mark fulfilled' : 'Mark sold'}
         </button>
       ) : (
         <button disabled={busy} onClick={() => void changeStatus('open')}>

@@ -31,8 +31,18 @@ export default function FilterBar() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
+  const type = searchParams.get('type') ?? 'sell';
+
   return (
     <div className="filters">
+      <div className="tabs type-tabs">
+        <button className={type === 'sell' ? 'active' : ''} onClick={() => setParam('type', '')}>
+          For sale
+        </button>
+        <button className={type === 'buy' ? 'active' : ''} onClick={() => setParam('type', 'buy')}>
+          Wanted
+        </button>
+      </div>
       <div className="tabs">
         <button className={category === '' ? 'active' : ''} onClick={() => setParam('category', '')}>
           All

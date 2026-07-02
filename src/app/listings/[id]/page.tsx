@@ -23,6 +23,7 @@ export default async function ListingDetailPage({
     <div className="page detail">
       <div className="detail-main card">
         <div className="card-top">
+          {listing.type === 'buy' && <span className="badge wtb">Looking to buy</span>}
           <span className={`badge cat-${listing.category}`}>{listing.category}</span>
           {listing.status !== 'open' && <span className="badge muted">{listing.status}</span>}
         </div>
@@ -51,8 +52,11 @@ export default async function ListingDetailPage({
           sellerName={listing.sellerName}
           sellerAvatar={listing.sellerAvatar}
           listedAt={listing.createdAt.toLocaleString('en-US')}
+          type={listing.type}
         />
-        {canManage && <ManagePanel id={listing.id} status={listing.status} />}
+        {canManage && (
+          <ManagePanel id={listing.id} status={listing.status} type={listing.type} />
+        )}
       </aside>
     </div>
   );

@@ -13,6 +13,7 @@ export default function ListingCard({ listing }: { listing: ListingWithSeller })
       )}
       <div className="card-body">
         <div className="card-top">
+          {listing.type === 'buy' && <span className="badge wtb">WTB</span>}
           <span className={`badge cat-${listing.category}`}>{listing.category}</span>
           {listing.status !== 'open' && <span className="badge muted">{listing.status}</span>}
         </div>

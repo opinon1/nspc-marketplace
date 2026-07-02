@@ -2,11 +2,13 @@ import { and, desc, eq, getTableColumns, ilike, or, type SQL } from 'drizzle-orm
 import { db } from '@/db';
 import {
   CATEGORIES,
+  LISTING_TYPES,
   STATUSES,
   listings,
   users,
   type Category,
   type ListingStatus,
+  type ListingType,
   type ListingWithSeller,
 } from '@/db/schema';
 
@@ -17,6 +19,7 @@ const listingWithSeller = {
 };
 
 export interface ListingFilters {
+  type?: string;
   category?: string;
   status?: string;
   q?: string;
@@ -26,6 +29,9 @@ export interface ListingFilters {
 export async function getListings(filters: ListingFilters = {}): Promise<ListingWithSeller[]> {
   const conditions: SQL[] = [];
 
+  if (filters.type && (LISTING_TYPES as readonly string[]).includes(filters.type)) {
+    conditions.push(eq(listings.type, filters.type as ListingType));
+  }
   if (filters.category && (CATEGORIES as readonly string[]).includes(filters.category)) {
     conditions.push(eq(listings.category, filters.category as Category));
   }
