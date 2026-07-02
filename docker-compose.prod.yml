@@ -1,0 +1,45 @@
+# Production stack: app + Postgres + Caddy (automatic HTTPS).
+# Usage on the VPS:
+#   cp .env.example .env   # fill in prod values, incl. DOMAIN + POSTGRES_PASSWORD
+#   docker compose -f docker-compose.prod.yml up -d --build
+#   docker compose -f docker-compose.prod.yml exec app npm run db:push
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nspc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: nspc
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # No published ports — only reachable from the app container.
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://nspc:${POSTGRES_PASSWORD}@db:5432/nspc
+    depends_on:
+      - db
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

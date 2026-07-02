@@ -1,0 +1,64 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { deleteListing, setListingStatus } from '@/app/actions';
+import type { ListingStatus } from '@/db/schema';
+
+export default function ManagePanel({ id, status }: { id: string; status: ListingStatus }) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const run = async (fn: () => Promise<{ ok: boolean; error?: string }>) => {
+    setBusy(true);
+    setError(null);
+    const result = await fn();
+    if (!result.ok) {
+      setError(result.error ?? 'Something went wrong');
+      setBusy(false);
+      return false;
+    }
+    setBusy(false);
+    return true;
+  };
+
+  const changeStatus = async (next: ListingStatus) => {
+    if (await run(() => setListingStatus(id, next))) {
+      router.refresh();
+    }
+  };
+
+  const remove = async () => {
+    if (!window.confirm('Delete this listing permanently?')) return;
+    if (await run(() => deleteListing(id))) {
+      router.push('/');
+    }
+  };
+
+  return (
+    <div className="card manage-card">
+      <h3>Manage</h3>
+      {status === 'open' ? (
+        <button disabled={busy} onClick={() => void changeStatus('sold')}>
+          Mark sold
+        </button>
+      ) : (
+        <button disabled={busy} onClick={() => void changeStatus('open')}>
+          Reopen
+        </button>
+      )}
+      {status === 'open' && (
+        <button disabled={busy} onClick={() => void changeStatus('cancelled')}>
+          Cancel
+        </button>
+      )}
+      <Link href={`/listings/${id}/edit`}>Edit</Link>
+      <button className="btn-danger" disabled={busy} onClick={() => void remove()}>
+        Delete
+      </button>
+      {error && <p className="error">{error}</p>}
+    </div>
+  );
+}
