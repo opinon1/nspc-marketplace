@@ -3,6 +3,9 @@
 FROM node:22-alpine
 WORKDIR /app
 
+# better-sqlite3 has no musl prebuilds — node-gyp needs a toolchain.
+RUN apk add --no-cache python3 make g++
+
 COPY package.json package-lock.json ./
 RUN npm ci
 

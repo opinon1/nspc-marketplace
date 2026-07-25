@@ -1,40 +1,44 @@
 import Link from 'next/link';
-import { signOut } from '@/auth';
-import { avatarUrl } from '@/lib/format';
+import { logout } from '@/app/auth-actions';
+import Avatar from '@/components/Avatar';
+import { countPendingReceived } from '@/lib/offers';
 import { getSession } from '@/lib/session';
 
 export default async function Topbar() {
   const session = await getSession();
-  if (!session?.user?.id) {
+  if (!session) {
     return null;
   }
   const { user } = session;
+  const pendingOffers = await countPendingReceived(user.id);
 
   return (
     <header className="topbar">
       <Link href="/" className="brand">
-        NSPC <span>Marketplace</span>
+        NSPC<span>/</span>market
       </Link>
       <nav>
         <Link href="/">Browse</Link>
-        <Link href="/mine">My Listings</Link>
+        <Link href="/trends">Trends</Link>
+        <Link href="/offers" className="nav-offers">
+          Offers
+          {pendingOffers > 0 && <span className="pill">{pendingOffers}</span>}
+        </Link>
+        <Link href="/favorites">Watchlist</Link>
+        <Link href="/mine">My listings</Link>
         <Link href="/new" className="btn-accent">
           + Post
         </Link>
       </nav>
       <div className="user-menu">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={avatarUrl(user.id, user.avatar)} alt="" className="avatar" />
-        <span className="username">
-          {user.name}
-          {user.isAdmin && <span className="badge admin">admin</span>}
-        </span>
-        <form
-          action={async () => {
-            'use server';
-            await signOut({ redirectTo: '/login' });
-          }}
-        >
+        <Link href={`/users/${user.id}`} className="user-link">
+          <Avatar id={user.id} name={user.name} />
+          <span className="username">
+            {user.name}
+            {user.isAdmin && <span className="badge admin">admin</span>}
+          </span>
+        </Link>
+        <form action={logout}>
           <button className="btn-ghost" type="submit">
             Log out
           </button>

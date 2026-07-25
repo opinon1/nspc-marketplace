@@ -10,7 +10,7 @@ export default async function EditListingPage({
 }) {
   const session = await requireSession();
   const { id } = await params;
-  const listing = await getListing(id);
+  const listing = await getListing(id, session.user.id);
   if (!listing) {
     notFound();
   }

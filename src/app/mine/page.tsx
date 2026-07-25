@@ -4,7 +4,10 @@ import { requireSession } from '@/lib/session';
 
 export default async function MyListingsPage() {
   const session = await requireSession();
-  const rows = await getListings({ sellerId: session.user.id, status: 'all' });
+  const rows = await getListings(session.user.id, {
+    sellerId: session.user.id,
+    status: 'all',
+  });
 
   return (
     <div className="page">
@@ -12,9 +15,9 @@ export default async function MyListingsPage() {
       {rows.length === 0 ? (
         <p className="empty">You haven&apos;t listed anything yet.</p>
       ) : (
-        <div className="grid">
-          {rows.map((l) => (
-            <ListingCard key={l.id} listing={l} />
+        <div className="ledger">
+          {rows.map((l, i) => (
+            <ListingCard key={l.id} listing={l} viewerId={session.user.id} index={i} />
           ))}
         </div>
       )}

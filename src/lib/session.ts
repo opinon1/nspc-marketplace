@@ -1,34 +1,38 @@
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import type { Session } from 'next-auth';
-import { auth } from '@/auth';
+import { eq } from 'drizzle-orm';
+import { db } from '@/db';
+import { users } from '@/db/schema';
+import { SESSION_COOKIE, verifySessionToken } from '@/lib/auth';
 
-// DEV_FAKE_USER=1 skips Discord login entirely (local demo only, ignored in production).
-const DEV_FAKE =
-  process.env.DEV_FAKE_USER === '1' && process.env.NODE_ENV !== 'production';
-
-const FAKE_SESSION = {
+export interface Session {
   user: {
-    id: '000000000000000000',
-    name: 'DevTester',
-    email: null,
-    image: null,
-    isAdmin: true,
-    avatar: null,
-  },
-  expires: '2099-01-01T00:00:00.000Z',
-} as Session;
+    id: string;
+    name: string;
+    isAdmin: boolean;
+  };
+}
 
 export async function getSession(): Promise<Session | null> {
-  if (DEV_FAKE) {
-    return FAKE_SESSION;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token) {
+    return null;
   }
-  return auth();
+  const userId = verifySessionToken(token);
+  if (!userId) {
+    return null;
+  }
+  const [user] = await db.select().from(users).where(eq(users.id, userId));
+  if (!user) {
+    return null;
+  }
+  return { user: { id: user.id, name: user.username, isAdmin: user.isAdmin } };
 }
 
 /** For pages/actions that need a logged-in org member. Redirects to /login otherwise. */
-export async function requireSession() {
+export async function requireSession(): Promise<Session> {
   const session = await getSession();
-  if (!session?.user?.id) {
+  if (!session) {
     redirect('/login');
   }
   return session;

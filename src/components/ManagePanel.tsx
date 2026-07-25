@@ -3,17 +3,19 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { deleteListing, setListingStatus } from '@/app/actions';
+import { deleteListing, renewListing, setListingStatus } from '@/app/actions';
 import type { ListingStatus, ListingType } from '@/db/schema';
 
 export default function ManagePanel({
   id,
   status,
   type,
+  expired,
 }: {
   id: string;
   status: ListingStatus;
   type: ListingType;
+  expired: boolean;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -38,6 +40,12 @@ export default function ManagePanel({
     }
   };
 
+  const renew = async () => {
+    if (await run(() => renewListing(id))) {
+      router.refresh();
+    }
+  };
+
   const remove = async () => {
     if (!window.confirm('Delete this listing permanently?')) return;
     if (await run(() => deleteListing(id))) {
@@ -48,18 +56,28 @@ export default function ManagePanel({
   return (
     <div className="card manage-card">
       <h3>Manage</h3>
-      {status === 'open' ? (
-        <button disabled={busy} onClick={() => void changeStatus('sold')}>
-          {type === 'buy' ? 'Mark fulfilled' : 'Mark sold'}
+      {status === 'open' && expired && (
+        <button disabled={busy} onClick={() => void renew()}>
+          Renew for 30 days
         </button>
+      )}
+      {status === 'open' ? (
+        <>
+          {!expired && (
+            <button disabled={busy} onClick={() => void renew()}>
+              Extend 30 days
+            </button>
+          )}
+          <button disabled={busy} onClick={() => void changeStatus('sold')}>
+            {type === 'buy' ? 'Mark fulfilled' : 'Mark sold'}
+          </button>
+          <button disabled={busy} onClick={() => void changeStatus('cancelled')}>
+            Cancel
+          </button>
+        </>
       ) : (
         <button disabled={busy} onClick={() => void changeStatus('open')}>
           Reopen
-        </button>
-      )}
-      {status === 'open' && (
-        <button disabled={busy} onClick={() => void changeStatus('cancelled')}>
-          Cancel
         </button>
       )}
       <Link href={`/listings/${id}/edit`}>Edit</Link>
