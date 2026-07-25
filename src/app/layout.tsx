@@ -22,7 +22,7 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: 'NSPC Market',
-  description: 'Internal grey market for NSPC org members',
+  description: 'Internal marketplace for NSPC org members',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
