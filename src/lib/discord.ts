@@ -4,6 +4,22 @@
 
 const API = 'https://discord.com/api/v10';
 
+/**
+ * Public origin of the app. Behind a reverse proxy `nextUrl.origin` reports
+ * the internal address, so trust APP_URL, then forwarded headers.
+ */
+export function publicOrigin(headers: Headers, fallbackOrigin: string): string {
+  if (process.env.APP_URL) {
+    return process.env.APP_URL.replace(/\/$/, '');
+  }
+  const host = headers.get('x-forwarded-host') ?? headers.get('host');
+  if (host && !host.startsWith('localhost:') && host !== 'localhost') {
+    const proto = headers.get('x-forwarded-proto') ?? 'https';
+    return `${proto}://${host}`;
+  }
+  return fallbackOrigin;
+}
+
 function env(name: string): string {
   const v = process.env[name];
   if (!v) {

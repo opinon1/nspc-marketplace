@@ -10,7 +10,7 @@ import {
   createSessionToken,
   sessionCookieOptions,
 } from '@/lib/auth';
-import { exchangeCode, fetchIdentity, fetchOwnMembership } from '@/lib/discord';
+import { exchangeCode, fetchIdentity, fetchOwnMembership, publicOrigin } from '@/lib/discord';
 
 export async function GET(req: NextRequest) {
   const jar = await cookies();
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
     redirect('/login?error=oauth_failed');
   }
 
-  const redirectUri = `${req.nextUrl.origin}/auth/discord/callback`;
+  const redirectUri = `${publicOrigin(req.headers, req.nextUrl.origin)}/auth/discord/callback`;
   const accessToken = await exchangeCode(code, redirectUri);
   if (!accessToken) {
     redirect('/login?error=oauth_failed');
