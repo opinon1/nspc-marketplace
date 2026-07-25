@@ -14,4 +14,5 @@ RUN npm run build
 
 ENV NODE_ENV=production
 EXPOSE 3000
-CMD ["npm", "start"]
+# Apply schema on boot (idempotent) — Dokploy has no exec step.
+CMD ["sh", "-c", "npm run db:push && npm start"]
